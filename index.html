@@ -61,10 +61,15 @@ input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;bor
 <button class="btn orange" onclick="addExp()">Add Expense</button></div>
 <h2>Sales History</h2><div id="saleList"></div><br><button class="btn blue" onclick="printAll()">🖨 Print All Sales</button><h2>Expenses</h2><div id="expList"></div></section>
 <div id="receipt"></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-let db=JSON.parse(localStorage.sunstar||'{"items":[],"sales":[],"exp":[]}'),profitShow=false,last=null;
-let save=()=>{localStorage.sunstar=JSON.stringify(db);render()},m=n=>'GH₵ '+Number(n).toFixed(2);
-function show(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+firebase.initializeApp({apiKey:"AIzaSyB9b0SpJARIvIUWpOIC-epSZsJ6iqxtQ7s",authDomain:"sunstar-enterprise-f54d4.firebaseapp.com",projectId:"sunstar-enterprise-f54d4",storageBucket:"sunstar-enterprise-f54d4.firebasestorage.app",messagingSenderId:"526366614779",appId:"1:526366614779:web:d7b4dcccf72f6b96a1fc5e"});
+let ref=firebase.firestore().collection("pos").doc("data");
+ let db=JSON.parse(localStorage.sunstar||'{"items":[],"sales":[],"exp":[]}'),profitShow=false,last=null;
+let save=()=>{localStorage.sunstar=JSON.stringify(db);ref.set(db);render()},m=n=>'GH₵ '+Number(n).toFixed(2);
+ref.onSnapshot(s=>{if(s.exists){db=s.data();localStorage.sunstar=JSON.stringify(db);render()}else ref.set(db)});
+ function show(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
 function addItem(){db.items.push({name:iName.value,qty:+iQty.value,cost:+iCost.value,retail:+iRetail.value,wholesale:+iWhole.value});save()}
 function setPrice(){let i=db.items[sItem.value];if(i)sPrice.value=sType.value=='retail'?i.retail:i.wholesale}
 function addSale(){let i=db.items[sItem.value];if(!i)return alert('Add item first');let total=sPrice.value*sQty.value-sDisc.value;
