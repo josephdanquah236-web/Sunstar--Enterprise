@@ -70,6 +70,7 @@ let ref=firebase.firestore().collection("pos").doc("data");
 let save=()=>{localStorage.sunstar=JSON.stringify(db);ref.set(db);render()},m=n=>'GH₵ '+Number(n).toFixed(2);
 ref.onSnapshot(s=>{if(s.exists){db=s.data();localStorage.sunstar=JSON.stringify(db);render()}else ref.set(db)});
  function show(id,b){if(id=='items'&&prompt('Enter Boss PIN')!='2020'){alert('Wrong PIN');return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+ function editItem(i){let x=db.items[i];let n=prompt('Item name',x.name);if(n==null)return;x.name=n;x.qty=+prompt('Quantity / Stock',x.qty);x.cost=+prompt('Cost price',x.cost);x.retail=+prompt('Retail price',x.retail);x.wholesale=+prompt('Wholesale price',x.wholesale);save()}
 function addItem(){db.items.push({name:iName.value,qty:+iQty.value,cost:+iCost.value,retail:+iRetail.value,wholesale:+iWhole.value});save()}
 function setPrice(){let i=db.items[sItem.value];if(i)sPrice.value=sType.value=='retail'?i.retail:i.wholesale}
 function addSale(){let i=db.items[sItem.value];if(!i)return alert('Add item first');let total=sPrice.value*sQty.value-sDisc.value;
@@ -87,7 +88,7 @@ dStock.textContent=m(db.items.reduce((a,x)=>a+x.qty*x.retail,0));dExp.textConten
 dProfit.textContent=profitShow?m(sales-cost-exp):'GH₵ ••••';
 dLow.textContent=db.items.filter(x=>x.qty<=5).map(x=>x.name+' ('+x.qty+')').join(', ')||'None';
 sItem.innerHTML=db.items.map((x,i)=>`<option value="${i}">${x.name} - stock ${x.qty}</option>`).join('');setPrice();
-itemList.innerHTML=db.items.map((x,i)=>`<div class="row"><span><b>${x.name}</b><br>Stock ${x.qty} | Retail ${m(x.retail)} | Wholesale ${m(x.wholesale)}</span><button class="btn red small" onclick="del('',${i})">Delete</button></div>`).join('');
+itemList.innerHTML=db.items.map((x,i)=>`<div class="row"><span><b>${x.name}</b><br>Stock ${x.qty} | Retail ${m(x.retail)} | Wholesale ${m(x.wholesale)}</span><button class="btn blue small" onclick="editItem(${i})">Edit</button> <button class="btn red small" onclick="del('items',${i})">Delete</button></div>`).join('');
 saleList.innerHTML=db.sales.map((x,i)=>`<div class="row"><span>${x.name} (${x.type}) x${x.qty}<br>${x.time}</span><b>${m(x.total)}</b><button class="btn red small" onclick="del('sales',${i})">Delete</button></div>`).join('')||'No sale yet';
   expList.innerHTML=db.exp.map((x,i)=>`<div class="row"><span>${x.name}</span><b>${m(x.amt)}</b><span><button class="btn blue small" onclick="editExp(${i})">Edit</button> <button class="btn red small" onclick="del('exp',${i})">Delete</button></span></div>`).join('')||'No expense yet';
 }render();
