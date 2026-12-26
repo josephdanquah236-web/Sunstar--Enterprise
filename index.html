@@ -24,8 +24,8 @@ input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;bor
 <section id="dash" class="page active"><div class="grid">
 <div class="card">Total Items<b id="dItems">0</b></div><div class="card">Total Sales<b id="dSales">GH₵ 0.00</b></div>
 <div class="card">Stock Value<b id="dStock">GH₵ 0.00</b></div><div class="card">Items Sold<b id="dSold">0</b></div>
-<div class="card" onclick="profitShow=!profitShow;render()">Boss Profit (tap to show)<b id="dProfit">GH₵ ••••</b></div><div class="card">Total Cost<b id="dCost">GH₵ 0.00</b></div>
-<div class="card"><b style="font-size:20px">Low Stock</b><span id="dLow">None</span></div><div class="card">Expenses<b id="dExp">GH₵ 0.00</b></div>
+<div class="card" onclick="if(profitShow){profitShow=false}else if(prompt('Enter Boss PIN')=='2020'){profitShow=true}else{alert('Wrong PIN')}render()">Boss Profit 🔒<b id="dProfit">GH₵ ••••</b></div>
+ <div class="card"><b style="font-size:20px">Low Stock</b><span id="dLow">None</span></div><div class="card">Expenses<b id="dExp">GH₵ 0.00</b></div>
 <div class="card">Net Sales<b id="dNet">GH₵ 0.00</b></div>
 <div class="card"><button class="btn orange" onclick="closeDay()">Close Day / Done Sale</button></div>
 </div></section>
