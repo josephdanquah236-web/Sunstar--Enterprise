@@ -54,13 +54,13 @@ input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;bor
 <input id="sDisc" type="number" value="0" placeholder="Discount">
 
 <button class="btn" onclick="addSale()">Add Sale</button>
-<div id="receipt"></div></div></section>
+</div></section>
 
 <section id="sales" class="page"><div class="card"><h2>Add Expense</h2>
 <input id="eName" placeholder="Expense name"><input id="eAmt" type="number" placeholder="Amount">
 <button class="btn orange" onclick="addExp()">Add Expense</button></div>
 <h2>Sales History</h2><div id="saleList"></div><br><button class="btn blue" onclick="printAll()">🖨 Print All Sales</button><h2>Expenses</h2><div id="expList"></div></section>
-</main>
+<div id="receipt"></div></main>
 <script>
 let db=JSON.parse(localStorage.sunstar||'{"items":[],"sales":[],"exp":[]}'),profitShow=false,last=null;
 let save=()=>{localStorage.sunstar=JSON.stringify(db);render()},m=n=>'GH₵ '+Number(n).toFixed(2);
