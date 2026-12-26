@@ -37,7 +37,8 @@ input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;bor
 <div id="itemList"></div></section>
 
 <section id="sell" class="page"><div class="card"><h2>Make Sale</h2>
-<label><b>Choose Item</b></label>
+<label><b>Search Item</b></label>
+<input id="sSearch" placeholder="Type item name..." oninput="filterItems()"><label><b>Choose Item</b></label>
 <select id="sItem" onchange="setPrice()"></select>
 
 <label><b>Retail or Wholesale</b></label>
@@ -74,7 +75,7 @@ function del(t,i){if(confirm('Delete?')){db[t].splice(i,1);save()}}
 function editExp(i){let a=prompt('New amount',db.exp[i].amt);if(a!==null){db.exp[i].amt=+a;save()}}
 function closeDay(){if(confirm('Close day? Sales and expenses go clear, items go remain.')){db.sales=[];db.exp=[];save()}}
 function printSale(i){let x=db.sales[i];receipt.innerHTML=`<h3>SUNSTAR ENTERPRISE</h3>${x.name} (${x.type})<br>${x.qty} x ${m(x.price)}<br>Discount: ${m(x.disc)}<br><b>Total: ${m(x.total)}</b><br>${x.time}`;window.print()}
-  function render(){
+ function filterItems(){let q=sSearch.value.toLowerCase();sItem.innerHTML=db.items.map((x,i)=>({x,i})).filter(o=>o.x.name.toLowerCase().includes(q)).map(o=>`<option value="${o.i}">${o.x.name} - stock ${o.x.qty}</option>`).join('')||'<option value="">No item found</option>';setPrice()} function render(){
 let sales=db.sales.reduce((a,x)=>a+x.total,0),exp=db.exp.reduce((a,x)=>a+x.amt,0),cost=db.sales.reduce((a,x)=>a+x.cost,0);
 dItems.textContent=db.items.length;dSales.textContent=m(sales);dSold.textContent=db.sales.reduce((a,x)=>a+x.qty,0);
 dStock.textContent=m(db.items.reduce((a,x)=>a+x.qty*x.retail,0));dCost.textContent=m(cost);dExp.textContent=m(exp);dNet.textContent=m(sales-exp);
