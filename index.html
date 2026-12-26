@@ -59,7 +59,7 @@ input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;bor
 <section id="sales" class="page"><div class="card"><h2>Add Expense</h2>
 <input id="eName" placeholder="Expense name"><input id="eAmt" type="number" placeholder="Amount">
 <button class="btn orange" onclick="addExp()">Add Expense</button></div>
-<h2>Sales History</h2><div id="saleList"></div><h2>Expenses</h2><div id="expList"></div></section>
+<h2>Sales History</h2><div id="saleList"></div><br><button class="btn blue" onclick="printAll()">🖨 Print All Sales</button><h2>Expenses</h2><div id="expList"></div></section>
 </main>
 <script>
 let db=JSON.parse(localStorage.sunstar||'{"items":[],"sales":[],"exp":[]}'),profitShow=false,last=null;
@@ -75,7 +75,7 @@ function del(t,i){if(confirm('Delete?')){db[t].splice(i,1);save()}}
 function editExp(i){let a=prompt('New amount',db.exp[i].amt);if(a!==null){db.exp[i].amt=+a;save()}}
 function closeDay(){if(confirm('Close day? Sales and expenses go clear, items go remain.')){db.sales=[];db.exp=[];save()}}
 function printSale(i){let x=db.sales[i];receipt.innerHTML=`<h3>SUNSTAR ENTERPRISE</h3>${x.name} (${x.type})<br>${x.qty} x ${m(x.price)}<br>Discount: ${m(x.disc)}<br><b>Total: ${m(x.total)}</b><br>${x.time}`;window.print()}
- function filterItems(){let q=sSearch.value.toLowerCase();sItem.innerHTML=db.items.map((x,i)=>({x,i})).filter(o=>o.x.name.toLowerCase().includes(q)).map(o=>`<option value="${o.i}">${o.x.name} - stock ${o.x.qty}</option>`).join('')||'<option value="">No item found</option>';setPrice()} function render(){
+ function filterItems(){let q=sSearch.value.toLowerCase();sItem.innerHTML=db.items.map((x,i)=>({x,i})).filter(o=>o.x.name.toLowerCase().includes(q)).map(o=>`<option value="${o.i}">${o.x.name} - stock ${o.x.qty}</option>`).join('')||'<option value="">No item found</option>';setPrice()}function printAll(){let t=db.sales.reduce((a,x)=>a+x.total,0);receipt.innerHTML='<h3>SUNSTAR ENTERPRISE</h3>'+db.sales.map(x=>`${x.name} (${x.type}) x${x.qty} - ${m(x.total)}<br>`).join('')+`<br><b>Total Sales: ${m(t)}</b>`;window.print()} function render(){
 let sales=db.sales.reduce((a,x)=>a+x.total,0),exp=db.exp.reduce((a,x)=>a+x.amt,0),cost=db.sales.reduce((a,x)=>a+x.cost,0);
 dItems.textContent=db.items.length;dSales.textContent=m(sales);dSold.textContent=db.sales.reduce((a,x)=>a+x.qty,0);
 dStock.textContent=m(db.items.reduce((a,x)=>a+x.qty*x.retail,0));dCost.textContent=m(cost);dExp.textContent=m(exp);dNet.textContent=m(sales-exp);
@@ -83,7 +83,7 @@ dProfit.textContent=profitShow?m(sales-cost-exp):'GH₵ ••••';
 dLow.textContent=db.items.filter(x=>x.qty<=5).map(x=>x.name+' ('+x.qty+')').join(', ')||'None';
 sItem.innerHTML=db.items.map((x,i)=>`<option value="${i}">${x.name} - stock ${x.qty}</option>`).join('');setPrice();
 itemList.innerHTML=db.items.map((x,i)=>`<div class="row"><span><b>${x.name}</b><br>Stock ${x.qty} | Retail ${m(x.retail)} | Wholesale ${m(x.wholesale)}</span><button class="btn red small" onclick="del('items',${i})">Delete</button></div>`).join('');
-saleList.innerHTML=db.sales.map((x,i)=>`<div class="row"><span>${x.name} (${x.type}) x${x.qty}<br>${x.time}</span><b>${m(x.total)}</b><span><button class="btn blue small" onclick="printSale(${i})">🖨 Print</button> <button class="btn red small" onclick="del('sales',${i})">Delete</button></span></div>`).join('')||'No sale yet';
-    expList.innerHTML=db.exp.map((x,i)=>`<div class="row"><span>${x.name}</span><b>${m(x.amt)}</b><span><button class="btn blue small" onclick="editExp(${i})">Edit</button> <button class="btn red small" onclick="del('exp',${i})">Delete</button></span></div>`).join('')||'No expense yet';
+saleList.innerHTML=db.sales.map((x,i)=>`<div class="row"><span>${x.name} (${x.type}) x${x.qty}<br>${x.time}</span><b>${m(x.total)}</b><button class="btn red small" onclick="del('sales',${i})">Delete</button></div>`).join('')||'No sale yet';
+  expList.innerHTML=db.exp.map((x,i)=>`<div class="row"><span>${x.name}</span><b>${m(x.amt)}</b><span><button class="btn blue small" onclick="editExp(${i})">Edit</button> <button class="btn red small" onclick="del('exp',${i})">Delete</button></span></div>`).join('')||'No expense yet';
 }render();
 </script></body></html>
