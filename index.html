@@ -83,11 +83,11 @@ function printSale(i){let x=db.sales[i];receipt.innerHTML=`<h3>SUNSTAR ENTERPRIS
  function filterItems(){let q=sSearch.value.toLowerCase();sItem.innerHTML=db.items.map((x,i)=>({x,i})).filter(o=>o.x.name.toLowerCase().includes(q)).map(o=>`<option value="${o.i}">${o.x.name} - stock ${o.x.qty}</option>`).join('')||'<option value="">No item found</option>';setPrice()}function printAll(){let t=db.sales.reduce((a,x)=>a+x.total,0);receipt.innerHTML='<h3>SUNSTAR ENTERPRISE</h3>'+db.sales.map(x=>`${x.name} (${x.type}) x${x.qty} - ${m(x.total)}<br>`).join('')+`<br><b>Total Sales: ${m(t)}</b>`;window.print()} function render(){
 let sales=db.sales.reduce((a,x)=>a+x.total,0),exp=db.exp.reduce((a,x)=>a+x.amt,0),cost=db.sales.reduce((a,x)=>a+x.cost,0);
 dItems.textContent=db.items.length;dSales.textContent=m(sales);dSold.textContent=db.sales.reduce((a,x)=>a+x.qty,0);
-dStock.textContent=m(db..reduce((a,x)=>a+x.qty*x.retail,0));dExp.textContent=m(exp);dNet.textContent=m(sales-exp);
+dStock.textContent=m(db.items.reduce((a,x)=>a+x.qty*x.retail,0));dExp.textContent=m(exp);dNet.textContent=m(sales-exp);
 dProfit.textContent=profitShow?m(sales-cost-exp):'GH₵ ••••';
-dLow.textContent=db..filter(x=>x.qty<=5).map(x=>x.name+' ('+x.qty+')').join(', ')||'None';
-sItem.innerHTML=db..map((x,i)=>`<option value="${i}">${x.name} - stock ${x.qty}</option>`).join('');setPrice();
-itemList.innerHTML=db..map((x,i)=>`<div class="row"><span><b>${x.name}</b><br>Stock ${x.qty} | Retail ${m(x.retail)} | Wholesale ${m(x.wholesale)}</span><button class="btn red small" onclick="del('',${i})">Delete</button></div>`).join('');
+dLow.textContent=db.items.filter(x=>x.qty<=5).map(x=>x.name+' ('+x.qty+')').join(', ')||'None';
+sItem.innerHTML=db.items.map((x,i)=>`<option value="${i}">${x.name} - stock ${x.qty}</option>`).join('');setPrice();
+itemList.innerHTML=db.items.map((x,i)=>`<div class="row"><span><b>${x.name}</b><br>Stock ${x.qty} | Retail ${m(x.retail)} | Wholesale ${m(x.wholesale)}</span><button class="btn red small" onclick="del('',${i})">Delete</button></div>`).join('');
 saleList.innerHTML=db.sales.map((x,i)=>`<div class="row"><span>${x.name} (${x.type}) x${x.qty}<br>${x.time}</span><b>${m(x.total)}</b><button class="btn red small" onclick="del('sales',${i})">Delete</button></div>`).join('')||'No sale yet';
   expList.innerHTML=db.exp.map((x,i)=>`<div class="row"><span>${x.name}</span><b>${m(x.amt)}</b><span><button class="btn blue small" onclick="editExp(${i})">Edit</button> <button class="btn red small" onclick="del('exp',${i})">Delete</button></span></div>`).join('')||'No expense yet';
 }render();
