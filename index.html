@@ -1,118 +1,75 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sunstar Enterprise POS</title>
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>SUNSTAR ENTERPRISE</title>
 <style>
-body{font-family:Arial;background:#f4f4f4;margin:0;padding:15px}
-.card{background:#fff;padding:15px;margin:12px 0;border-radius:10px}
-input,button,select{padding:10px;margin:4px;border-radius:6px;border:1px solid #ccc}
-button{background:#111;color:#fff;border:0;cursor:pointer}
-.del{background:#c0392b}.edit{background:#e67e22}.print{background:#2471a3}
-.row{display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0;gap:8px}
-.big{font-size:22px;font-weight:bold}
-</style>
-</head>
-<body>
-<h2>Sunstar Enterprise</h2>
-
-<div class="card">
-<h3>Make Sale</h3>
-<input id="saleName" placeholder="Item name">
-<select id="saleType" onchange="updatePrice()">
-  <option value="Retail">Retail</option>
-  <option value="Wholesale">Wholesale</option>
-</select><br>
-<input id="retailPrice" type="number" placeholder="Retail price GH¢" oninput="updatePrice()">
-<input id="wholesalePrice" type="number" placeholder="Wholesale price GH¢" oninput="updatePrice()"><br>
-<input id="saleQty" type="number" value="1" min="1" placeholder="Qty" oninput="updatePrice()">
-<input id="saleDisc" type="number" placeholder="Discount GH¢" oninput="updatePrice()">
-<p>Price per one: <b id="unitPrice">GH¢0.00</b> | Total: <b id="saleTotal">GH¢0.00</b></p>
-<button onclick="addSale()">Add Sale</button>
+*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#eef2f7;color:#0f172a}
+header{background:#0f172a;color:#fff;text-align:center;padding:18px}header h1{margin:0;letter-spacing:2px}
+header p{color:#4ade80;margin:6px}
+.tabs{background:#0f172a;padding:0 8px 8px}.tabs button{padding:8px 16px;border:1px solid #999;background:#fff;cursor:pointer}
+.tabs button.active{background:orange;font-weight:bold}
+main{max-width:1100px;margin:auto;padding:20px}.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 8px #0002;font-size:18px}
+.card b{display:block;font-size:28px;margin-top:6px}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+.btn{width:100%;padding:14px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-size:17px;font-weight:bold;cursor:pointer}
+.orange{background:orange;color:#000}.red{background:#dc2626}.blue{background:#2563eb}
+.row{background:#fff;padding:14px;border-radius:10px;margin:10px 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.small{width:auto;padding:8px 12px}
+@media print{body *{display:none}#receipt,#receipt *{display:block}}
+</style></head><body>
+<header><h1>SUNSTAR ENTERPRISE</h1><p>✅ Saved on this device</p></header>
+<div class="tabs">
+<button class="active" onclick="show('dash',this)">Dashboard</button><button onclick="show('items',this)">Items</button><button onclick="show('sell',this)">Sell</button><button onclick="show('sales',this)">Sales</button>
 </div>
+<main>
+<section id="dash" class="page active"><div class="grid">
+<div class="card">Total Items<b id="dItems">0</b></div><div class="card">Total Sales<b id="dSales">GH₵ 0.00</b></div>
+<div class="card">Stock Value<b id="dStock">GH₵ 0.00</b></div><div class="card">Items Sold<b id="dSold">0</b></div>
+<div class="card" onclick="profitShow=!profitShow;render()">Boss Profit (tap to show)<b id="dProfit">GH₵ ••••</b></div><div class="card">Total Cost<b id="dCost">GH₵ 0.00</b></div>
+<div class="card"><b style="font-size:20px">Low Stock</b><span id="dLow">None</span></div><div class="card">Expenses<b id="dExp">GH₵ 0.00</b></div>
+<div class="card">Net Sales<b id="dNet">GH₵ 0.00</b></div>
+<div class="card"><button class="btn orange" onclick="closeDay()">Close Day / Done Sale</button></div>
+</div></section>
 
-<div class="card">
-<div class="row"><span>Total Sales</span><b id="totalSales">GH¢0</b></div>
-<div class="row"><span>Total Discount</span><b id="totalDisc">GH¢0</b></div>
-<div class="row"><span>Total Expenses</span><b id="totalExp">GH¢0</b></div>
-<div class="row big"><span>Net Sales</span><b id="netSales">GH¢0</b></div>
-<button class="del" onclick="closeDay()">Close Day</button>
-</div>
+<section id="items" class="page"><div class="card"><h2>Add Item</h2>
+<input id="iName" placeholder="Item name"><input id="iQty" type="number" placeholder="Stock quantity">
+<input id="iCost" type="number" placeholder="Cost price"><input id="iRetail" type="number" placeholder="Retail price">
+<input id="iWhole" type="number" placeholder="Wholesale price"><button class="btn" onclick="addItem()">Add Item</button></div>
+<div id="itemList"></div></section>
 
-<div class="card"><h3>Sales History</h3><div id="salesList"></div></div>
+<section id="sell" class="page"><div class="card"><h2>Make Sale</h2>
+<select id="sItem" onchange="setPrice()"></select>
+<select id="sType" onchange="setPrice()"><option value="retail">Retail</option><option value="wholesale">Wholesale</option></select>
+<input id="sPrice" type="number" placeholder="Price"><input id="sQty" type="number" value="1" placeholder="Quantity">
+<input id="sDisc" type="number" value="0" placeholder="Discount"><button class="btn" onclick="addSale()">Add Sale</button>
+<br><br><button class="btn blue" onclick="window.print()">🖨 Print Receipt</button><div id="receipt"></div></div></section>
 
-<div class="card">
-<h3>Expenses</h3>
-<input id="expName" placeholder="Expense name">
-<input id="expAmt" type="number" placeholder="Amount GH¢">
-<button id="expBtn" onclick="addExpense()">Add Expense</button>
-<div id="expList"></div>
-</div>
-
+<section id="sales" class="page"><div class="card"><h2>Add Expense</h2>
+<input id="eName" placeholder="Expense name"><input id="eAmt" type="number" placeholder="Amount">
+<button class="btn orange" onclick="addExp()">Add Expense</button></div>
+<h2>Sales History</h2><div id="saleList"></div><h2>Expenses</h2><div id="expList"></div></section>
+</main>
 <script>
-let sales=JSON.parse(localStorage.getItem('sales')||'[]');
-let expenses=JSON.parse(localStorage.getItem('expenses')||'[]');
-let editExpIndex=-1;
-function save(){localStorage.setItem('sales',JSON.stringify(sales));localStorage.setItem('expenses',JSON.stringify(expenses));}
-function money(n){return 'GH¢'+Number(n||0).toFixed(2);}
-function getUnit(){return Number(saleType.value==='Wholesale'?wholesalePrice.value:retailPrice.value)||0;}
-function updatePrice(){
-  const unit=getUnit(), qty=Number(saleQty.value)||1, disc=Number(saleDisc.value)||0;
-  unitPrice.textContent=money(unit);
-  saleTotal.textContent=money(unit*qty-disc);
-}
-function addSale(){
-  const unit=getUnit(), qty=Number(saleQty.value)||1, discount=Number(saleDisc.value)||0;
-  if(!unit)return alert('Enter '+(saleType.value)+' price');
-  sales.push({name:saleName.value.trim()||'Item',type:saleType.value,unit,qty,discount,amount:unit*qty,time:new Date().toLocaleString()});
-  saleName.value='';retailPrice.value='';wholesalePrice.value='';saleQty.value=1;saleDisc.value='';
-  save();render();updatePrice();
-  printReceipt(sales.length-1);
-}
-function printReceipt(i){
-  const s=sales[i]; if(!s)return;
-  const w=window.open('','_blank','width=350,height=600');
-  w.document.write(`<html><head><title>Receipt</title>
-  <style>body{font-family:monospace;width:280px;margin:auto} .r{display:flex;justify-content:space-between} hr{border-top:1px dashed #000}</style></head><body>
-  <h3 style="text-align:center">Sunstar Enterprise</h3>
-  <p style="text-align:center">${s.time}</p><hr>
-  <div class="r"><span>${s.name} (${s.type})</span><span>${money(s.unit)} x ${s.qty}</span></div>
-  <div class="r"><span>Subtotal</span><span>${money(s.amount)}</span></div>
-  <div class="r"><span>Discount</span><span>-${money(s.discount)}</span></div><hr>
-  <div class="r"><b>TOTAL</b><b>${money(s.amount-s.discount)}</b></div><hr>
-  <p style="text-align:center">Thank you!</p>
-  <script>window.onload=()=>window.print()<\/script></body></html>`);
-  w.document.close();
-}
-function deleteSale(i){if(confirm('Delete this sale?')){sales.splice(i,1);save();render();}}
-function addExpense(){
-  const name=expName.value.trim()||'Expense', amount=Number(expAmt.value);
-  if(!amount)return alert('Enter expense amount');
-  if(editExpIndex>=0){expenses[editExpIndex]={name,amount};editExpIndex=-1;expBtn.textContent='Add Expense';}
-  else expenses.push({name,amount});
-  expName.value='';expAmt.value='';save();render();
-}
-function editExpense(i){expName.value=expenses[i].name;expAmt.value=expenses[i].amount;editExpIndex=i;expBtn.textContent='Update Expense';expName.focus();}
-function deleteExpense(i){if(confirm('Delete this expense?')){expenses.splice(i,1);save();render();}}
-function closeDay(){if(confirm('Close day? Sales and expenses go clear.')){sales=[];expenses=[];save();render();}}
+let db=JSON.parse(localStorage.sunstar||'{"items":[],"sales":[],"exp":[]}'),profitShow=false,last=null;
+let save=()=>{localStorage.sunstar=JSON.stringify(db);render()},m=n=>'GH₵ '+Number(n).toFixed(2);
+function show(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function addItem(){db.items.push({name:iName.value,qty:+iQty.value,cost:+iCost.value,retail:+iRetail.value,wholesale:+iWhole.value});save()}
+function setPrice(){let i=db.items[sItem.value];if(i)sPrice.value=sType.value=='retail'?i.retail:i.wholesale}
+function addSale(){let i=db.items[sItem.value];if(!i)return alert('Add item first');let total=sPrice.value*sQty.value-sDisc.value;
+last={name:i.name,type:sType.value,price:+sPrice.value,qty:+sQty.value,disc:+sDisc.value,total,cost:i.cost*sQty.value,time:new Date().toLocaleString()};
+i.qty-=sQty.value;db.sales.push(last);save();receipt.innerHTML=`<h3>SUNSTAR ENTERPRISE</h3>${last.name} (${last.type})<br>${last.qty} x ${m(last.price)}<br>Discount: ${m(last.disc)}<br><b>Total: ${m(last.total)}</b><br>${last.time}`}
+function addExp(){db.exp.push({name:eName.value,amt:+eAmt.value});save()}
+function del(t,i){if(confirm('Delete?')){db[t].splice(i,1);save()}}
+function editExp(i){let a=prompt('New amount',db.exp[i].amt);if(a!==null){db.exp[i].amt=+a;save()}}
+function closeDay(){if(confirm('Close day? Sales and expenses go clear, items go remain.')){db.sales=[];db.exp=[];save()}}
 function render(){
-  const total=sales.reduce((a,s)=>a+Number(s.amount||0),0);
-  const disc=sales.reduce((a,s)=>a+Number(s.discount||0),0);
-  const exp=expenses.reduce((a,e)=>a+Number(e.amount||0),0);
-  totalSales.textContent=money(total);totalDisc.textContent=money(disc);
-  totalExp.textContent=money(exp);netSales.textContent=money(total-disc-exp);
-  salesList.innerHTML=sales.length?sales.map((s,i)=>`
-   <div class="row"><span>${s.name} (${s.type})<br>${money(s.unit)} x ${s.qty} | Discount: ${money(s.discount)}</span>
-   <span><b>${money(s.amount-s.discount)}</b><br>
-   <button class="print" onclick="printReceipt(${i})">Print</button>
-   <button class="del" onclick="deleteSale(${i})">Delete</button></span></div>`).join(''):'<p>No sales yet</p>';
-  expList.innerHTML=expenses.length?expenses.map((e,i)=>`
-   <div class="row"><span>${e.name}</span><span><b>${money(e.amount)}</b>
-   <button class="edit" onclick="editExpense(${i})">Edit</button>
-   <button class="del" onclick="deleteExpense(${i})">Delete</button></span></div>`).join(''):'<p>No expenses yet</p>';
-}
-render();updatePrice();
-</script>
-</body>
-</html>
+let sales=db.sales.reduce((a,x)=>a+x.total,0),exp=db.exp.reduce((a,x)=>a+x.amt,0),cost=db.sales.reduce((a,x)=>a+x.cost,0);
+dItems.textContent=db.items.length;dSales.textContent=m(sales);dSold.textContent=db.sales.reduce((a,x)=>a+x.qty,0);
+dStock.textContent=m(db.items.reduce((a,x)=>a+x.qty*x.retail,0));dCost.textContent=m(cost);dExp.textContent=m(exp);dNet.textContent=m(sales-exp);
+dProfit.textContent=profitShow?m(sales-cost-exp):'GH₵ ••••';
+dLow.textContent=db.items.filter(x=>x.qty<=5).map(x=>x.name+' ('+x.qty+')').join(', ')||'None';
+sItem.innerHTML=db.items.map((x,i)=>`<option value="${i}">${x.name} - stock ${x.qty}</option>`).join('');setPrice();
+itemList.innerHTML=db.items.map((x,i)=>`<div class="row"><span><b>${x.name}</b><br>Stock ${x.qty} | Retail ${m(x.retail)} | Wholesale ${m(x.wholesale)}</span><button class="btn red small" onclick="del('items',${i})">Delete</button></div>`).join('');
+saleList.innerHTML=db.sales.map((x,i)=>`<div class="row"><span>${x.name} (${x.type}) x${x.qty}<br>${x.time}</span><b>${m(x.total)}</b><button class="btn red small" onclick="del('sales',${i})">Delete</button></div>`).join('')||'No sale yet';
+expList.innerHTML=db.exp.map((x,i)=>`<div class="row"><span>${x.name}</span><b>${m(x.amt)}</b><span><button class="btn blue small" onclick="editExp(${i})">Edit</button> <button class="btn red small" onclick="del('exp',${i})">Delete</button></span></div>`).join('')||'No expense yet';
+}render();
+</script></body></html>
