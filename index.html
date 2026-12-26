@@ -14,7 +14,7 @@ input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;bor
 .orange{background:orange;color:#000}.red{background:#dc2626}.blue{background:#2563eb}
 .row{background:#fff;padding:14px;border-radius:10px;margin:10px 0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .small{width:auto;padding:8px 12px}
-@media print{body *{display:none}#receipt,#receipt *{display:block}}
+@media print{body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:absolute;top:0;left:0;width:100%;padding:20px}}
 </style></head><body>
 <header><h1>SUNSTAR ENTERPRISE</h1><p>✅ Saved on this device</p></header>
 <div class="tabs">
