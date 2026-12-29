@@ -19,7 +19,7 @@ input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;bor
 <header><h1>SUNSTAR ENTERPRISE</h1><p>✅ Saved on this device</p></header>
 <div class="tabs">
 <button class="active" onclick="show('dash',this)">Dashboard</button><button onclick="show('items',this)">Items</button><button onclick="show('sell',this)">Sell</button><button onclick="show('sales',this)">Sales</button>
-</div>
+<button onclick="show('debt',this)">Debt Book</button></div>
 <main>
 <section id="dash" class="page active"><div class="grid">
 <div class="card">Total Items<b id="dItems">0</b></div><div class="card">Total Sales<b id="dSales">GH₵ 0.00</b></div>
@@ -60,13 +60,13 @@ input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;bor
 <input id="eName" placeholder="Expense name"><input id="eAmt" type="number" placeholder="Amount">
 <button class="btn orange" onclick="addExp()">Add Expense</button></div>
 <h2>Sales History</h2><div id="saleList"></div><br><button class="btn blue" onclick="printAll()">🖨 Print All Sales</button><h2>Expenses</h2><div id="expList"></div></section>
-<div id="receipt"></div></main>
+<section id="debt" class="page"><div class="card"><h2>Debt Book</h2><input id="debtName" placeholder="Customer name"><input id="debtPhone" placeholder="Phone number"><input id="debtItem" placeholder="Item wey e collect"><input id="debtAmount" type="number" placeholder="Amount (GH₵)"><button class="btn" onclick="addDebt()">Add Debt</button><h3 id="debtTotal"></h3><div id="debtList"></div></div></section><div id="receipt"></div></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyB9b0SpJARIvIUWpOIC-epSZsJ6iqxtQ7s",authDomain:"sunstar-enterprise-f54d4.firebaseapp.com",projectId:"sunstar-enterprise-f54d4",storageBucket:"sunstar-enterprise-f54d4.firebasestorage.app",messagingSenderId:"526366614779",appId:"1:526366614779:web:d7b4dcccf72f6b96a1fc5e"});
 let ref=firebase.firestore().collection("pos").doc("data");
- let db=JSON.parse(localStorage.sunstar||'{"items":[],"sales":[],"exp":[]}'),profitShow=false,last=null;
+ let db=JSON.parse(localStorage.sunstar||'{"items":[],"sales":[],"exp":[],"debts":[]}'),profitShow=false,last=null;
 let save=()=>{localStorage.sunstar=JSON.stringify(db);ref.set(db);render()},m=n=>'GH₵ '+Number(n).toFixed(2);
 ref.onSnapshot(s=>{if(s.exists){db=s.data();localStorage.sunstar=JSON.stringify(db);render()}else ref.set(db)});
  function show(id,b){if(id=='items'&&prompt('Enter Boss PIN')!='2020'){alert('Wrong PIN');return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
@@ -81,7 +81,12 @@ function del(t,i){if(confirm('Delete?')){db[t].splice(i,1);save()}}
 function editExp(i){let a=prompt('New amount',db.exp[i].amt);if(a!==null){db.exp[i].amt=+a;save()}}
 function closeDay(){if(confirm('Close day? Sales and expenses go clear, items go remain.')){db.sales=[];db.exp=[];save()}}
 function printSale(i){let x=db.sales[i];receipt.innerHTML=`<h3>SUNSTAR ENTERPRISE</h3>${x.name} (${x.type})<br>${x.qty} x ${m(x.price)}<br>Discount: ${m(x.disc)}<br><b>Total: ${m(x.total)}</b><br>${x.time}`;window.print()}
- function filterItems(){let q=sSearch.value.toLowerCase();sItem.innerHTML=db.items.map((x,i)=>({x,i})).filter(o=>o.x.name.toLowerCase().includes(q)).map(o=>`<option value="${o.i}">${o.x.name} - stock ${o.x.qty}</option>`).join('')||'<option value="">No item found</option>';setPrice()}function printAll(){let t=db.sales.reduce((a,x)=>a+x.total,0);receipt.innerHTML='<h3>SUNSTAR ENTERPRISE</h3>'+db.sales.map(x=>`${x.name} (${x.type}) x${x.qty} - ${m(x.total)}<br>`).join('')+`<br><b>Total Sales: ${m(t)}</b>`;window.print()} function render(){
+ function filterItems(){let q=sSearch.value.toLowerCase();sItem.innerHTML=db.items.map((x,i)=>({x,i})).filter(o=>o.x.name.toLowerCase().includes(q)).map(o=>`<option value="${o.i}">${o.x.name} - stock ${o.x.qty}</option>`).join('')||'<option value="">No item found</option>';setPrice()}function printAll(){let t=db.sales.reduce((a,x)=>a+x.total,0);receipt.innerHTML='<h3>SUNSTAR ENTERPRISE</h3>'+db.sales.map(x=>`${x.name} (${x.type}) x${x.qty} - ${m(x.total)}<br>`).join('')+`<br><b>Total Sales: ${m(t)}</b>`;window.print()}function addDebt(){if(!db.debts)db.debts=[];let name=debtName.value.trim(),amount=+debtAmount.value;if(!name||!amount)return alert('Enter customer name and amount');db.debts.unshift({id:Date.now(),name,phone:debtPhone.value.trim(),item:debtItem.value.trim(),amount,paid:0,date:Date.now()});debtName.value=debtPhone.value=debtItem.value=debtAmount.value='';save();renderDebts()}
+function payDebt(id,bal){let p=+prompt('How much e pay? Balance: GH₵'+bal);if(!p||p<=0)return;let d=db.debts.find(x=>x.id==id);d.paid=(d.paid||0)+p;save();renderDebts()}
+function delDebt(id){if(confirm('Delete this debt?')){db.debts=db.debts.filter(x=>x.id!=id);save();renderDebts()}}
+function renderDebts(){if(!db.debts)db.debts=[];let total=db.debts.reduce((s,d)=>s+(d.amount-(d.paid||0)),0);debtTotal.textContent='Total wey people owe: '+m(total);debtList.innerHTML=db.debts.map(d=>{let bal=d.amount-(d.paid||0);return `<div class="row"><span><b>${d.name}</b> ${d.phone||''}<br>${d.item||''}<br>Owe: ${m(d.amount)} | Paid: ${m(d.paid||0)} | <b>Balance: ${m(bal)}</b></span><span>${bal>0?`<button class="small" onclick="payDebt(${d.id},${bal})">Pay</button>`:''} <button class="small red" onclick="delDebt(${d.id})">Delete</button></span></div>`}).join('')||'No debt yet'}
+ function render(){
+  renderDebts();
 let sales=db.sales.reduce((a,x)=>a+x.total,0),exp=db.exp.reduce((a,x)=>a+x.amt,0),cost=db.sales.reduce((a,x)=>a+x.cost,0);
 dItems.textContent=db.items.length;dSales.textContent=m(sales);dSold.textContent=db.sales.reduce((a,x)=>a+x.qty,0);
 dStock.textContent=m(db.items.reduce((a,x)=>a+x.qty*x.retail,0));dExp.textContent=m(exp);dNet.textContent=m(sales-exp);
