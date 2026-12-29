@@ -60,7 +60,7 @@ input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;bor
 <input id="eName" placeholder="Expense name"><input id="eAmt" type="number" placeholder="Amount">
 <button class="btn orange" onclick="addExp()">Add Expense</button></div>
 <h2>Sales History</h2><div id="saleList"></div><br><button class="btn blue" onclick="printAll()">🖨 Print All Sales</button><h2>Expenses</h2><div id="expList"></div></section>
-<section id="debt" class="page"><div class="card"><h2>Debt Book</h2><input id="debtName" placeholder="Customer name"><input id="debtPhone" placeholder="Phone number"><input id="debtItem" placeholder="Item collected"><input id="debtAmount" type="number" placeholder="Amount (GH₵)"><input id="debtDate" type="date"><button class="btn" onclick="addDebt()">Add Debt</button><h3 id="debtTotal"></h3><div id="debtList"></div></div></section><div id="receipt"></div></main>
+<section id="debt" class="page"><div class="card"><h2>Debt Book</h2><input id="debtName" placeholder="Customer name"><input id="debtPhone" placeholder="Phone number"><input id="debtItem"  list="debtItemsList" oninput="debtItemPick()"placeholder="Item collected"><datalist id="debtItemsList"></datalist><input id="debtQty" type="number" placeholder="Qty" value="1" oninput="debtItemPick()"><input id="debtAmount" type="number" placeholder="Amount (GH₵)"><input id="debtDate" type="date"><button class="btn" onclick="addDebt()">Add Debt</button><h3 id="debtTotal"></h3><div id="debtList"></div></div></section><div id="receipt"></div></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -85,6 +85,7 @@ function printSale(i){let x=db.sales[i];receipt.innerHTML=`<h3>SUNSTAR ENTERPRIS
 function payDebt(id,bal){let p=+prompt('How much e pay? Balance: GH₵'+bal);if(!p||p<=0)return;let today=new Date().toISOString().slice(0,10);let pd=prompt('Payment date (YYYY-MM-DD)',today);let d=db.debts.find(x=>x.id==id);if(!d.payments)d.payments=[];d.payments.push({amount:p,date:pd?new Date(pd+'T12:00:00').getTime():Date.now()});d.paid=(d.paid||0)+p;save();renderDebts()}
 function delDebt(id){if(confirm('Delete this debt?')){db.debts=db.debts.filter(x=>x.id!=id);save();renderDebts()}}
 function renderDebts(){if(!db.debts)db.debts=[];let total=db.debts.reduce((s,d)=>s+(d.amount-(d.paid||0)),0);debtTotal.textContent='Total wey people owe: '+m(total);debtList.innerHTML=db.debts.map(d=>{let bal=d.amount-(d.paid||0);let dt=d.date?new Date(d.date).toLocaleDateString('en-GB'):'No date';let pays=(d.payments||[]).map(p=>`<br><small>Paid ${m(p.amount)} on ${new Date(p.date).toLocaleDateString('en-GB')}</small>`).join('');return `<div class="row"><span><b>${d.name}</b> ${d.phone||''}<br>${d.item||''}<br><small>Collected: ${dt}</small>${pays}<br>Owe: ${m(d.amount)} | Paid: ${m(d.paid||0)} | <b>Balance: ${m(bal)}</b></span><span>${bal>0?`<button class="small" onclick="payDebt(${d.id},${bal})">Pay</button>`:''} <button class="small red" onclick="delDebt(${d.id})">Delete</button></span></div>`}).join('')||'No debt yet'}
+function debtItemPick(){let it=db.items.find(x=>x.name.toLowerCase()==debtItem.value.trim().toLowerCase());if(it)debtAmount.value=it.retail*(+debtQty.value||1)}
  function render(){
   renderDebts();
 let sales=db.sales.reduce((a,x)=>a+x.total,0),exp=db.exp.reduce((a,x)=>a+x.amt,0),cost=db.sales.reduce((a,x)=>a+x.cost,0);
@@ -92,7 +93,7 @@ dItems.textContent=db.items.length;dSales.textContent=m(sales);dSold.textContent
 dStock.textContent=m(db.items.reduce((a,x)=>a+x.qty*x.retail,0));dExp.textContent=m(exp);dNet.textContent=m(sales-exp);
 dProfit.textContent=profitShow?m(sales-cost-exp):'GH₵ ••••';
 dLow.textContent=db.items.filter(x=>x.qty<=5).map(x=>x.name+' ('+x.qty+')').join(', ')||'None';
-sItem.innerHTML=db.items.map((x,i)=>`<option value="${i}">${x.name} - stock ${x.qty}</option>`).join('');setPrice();
+sItem.innerHTML=db.items.map((x,i)=>`<option value="${i}">${x.name} - stock ${x.qty}</option>`).join('');setPrice();debtItemsList.innerHTML=db.items.map(x=>`<option value="${x.name}">`).join('');
 itemList.innerHTML=db.items.map((x,i)=>`<div class="row"><span><b>${x.name}</b><br>Stock ${x.qty} | Retail ${m(x.retail)} | Wholesale ${m(x.wholesale)}</span><button class="btn blue small" onclick="editItem(${i})">Edit</button> <button class="btn red small" onclick="del('items',${i})">Delete</button></div>`).join('');
 saleList.innerHTML=db.sales.map((x,i)=>`<div class="row"><span>${x.name} (${x.type}) x${x.qty}<br>${x.time}</span><b>${m(x.total)}</b><button class="btn red small" onclick="del('sales',${i})">Delete</button></div>`).join('')||'No sale yet';
   expList.innerHTML=db.exp.map((x,i)=>`<div class="row"><span>${x.name}</span><b>${m(x.amt)}</b><span><button class="btn blue small" onclick="editExp(${i})">Edit</button> <button class="btn red small" onclick="del('exp',${i})">Delete</button></span></div>`).join('')||'No expense yet';
