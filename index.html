@@ -59,7 +59,7 @@ input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;bor
 <section id="sales" class="page"><div class="card"><h2>Add Expense</h2>
 <input id="eName" placeholder="Expense name"><input id="eAmt" type="number" placeholder="Amount">
 <button class="btn orange" onclick="addExp()">Add Expense</button></div>
-<h2>Sales History</h2><div id="saleList"></div><br><button class="btn blue" onclick="printAll()">🖨 Print All Sales</button><h2>Expenses</h2><div id="expList"></div></section>
+<h2>Sales History</h2><div id="saleList"></div><br><button class="btn green" onclick="printWhole()">Print Wholesale Only</button><button class="btn blue" onclick="printAll()">🖨 Print All Sales</button><h2>Expenses</h2><div id="expList"></div></section>
 <section id="debt" class="page"><div class="card"><h2>Debt Book</h2><input id="debtName" list="customerList" oninput="fillPhone()" placeholder="Customer name"><datalist id="customerList"></datalist><input id="debtPhone" placeholder="Phone number"><input id="debtItem"  list="debtItemsList" oninput="debtItemPick()"placeholder="Item collected"><datalist id="debtItemsList"></datalist><input id="debtQty" type="number" placeholder="Qty" value="1" oninput="debtItemPick()"><input id="debtAmount" type="number" placeholder="Amount (GH₵)"><input id="debtDate" type="date"><button class="btn" onclick="addDebt()">Add Debt</button><input id="debtSearch" placeholder="Search customer or item..." oninput="renderDebts()"><h3 id="debtTotal"></h3><div id="debtList"></div></div></section><div id="receipt"></div></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -76,7 +76,9 @@ function setPrice(){let i=db.items[sItem.value];if(i)sPrice.value=sType.value=='
 function addSale(){let i=db.items[sItem.value];if(!i)return alert('Add item first');let total=sPrice.value*sQty.value-sDisc.value;
 last={name:i.name,type:sType.value,price:+sPrice.value,qty:+sQty.value,disc:+sDisc.value,total,cost:i.cost*sQty.value,time:new Date().toLocaleString()};
 i.qty-=sQty.value;db.sales.push(last);save();receipt.innerHTML=`<h3>SUNSTAR ENTERPRISE</h3>${last.name} (${last.type})<br>${last.qty} x ${m(last.price)}<br>Discount: ${m(last.disc)}<br><b>Total: ${m(last.total)}</b><br>${last.time}`}
-function addExp(){db.exp.push({name:eName.value,amt:+eAmt.value});save()}
+function printList(list,title){let total=list.reduce((s,x)=>s+x.total,0);receipt.innerHTML=`<h3>SUNSTAR ENTERPRISE</h3><b>${title}</b><br>`+list.map(x=>`${x.time}<br>${x.name} (${x.type})<br>${x.qty} x ${m(x.price)} = ${m(x.total)}<hr>`).join('')+`<b>Total: ${m(total)}</b>`;window.print()}
+function printAll(){printList(db.sales,'ALL SALES')}
+function printWhole(){printList(db.sales.filter(x=>x.type=='wholesale'),'WHOLESALE ONLY')}function addExp(){db.exp.push({name:eName.value,amt:+eAmt.value});save()}
 function del(t,i){if(confirm('Delete?')){db[t].splice(i,1);save()}}
 function editExp(i){let a=prompt('New amount',db.exp[i].amt);if(a!==null){db.exp[i].amt=+a;save()}}
 function closeDay(){if(confirm('Close day? Sales and expenses go clear, items go remain.')){db.sales=[];db.exp=[];save()}}
